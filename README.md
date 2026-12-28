@@ -1,69 +1,52 @@
 # React Form Validation Kit
 
-A small, beginner-friendly React example showing reusable validation functions and a custom form hook. It includes a runnable demo and Jest tests.
+A lightweight React form-validation toolkit with composable validators, schema-based validation, a form-state hook, and an accessible demo.
 
 ## Features
-
-- Reusable `required`, `email`, `minLength`, and `matches` validators
-- Schema-based `validate(values, schema)` helper
-- `useFormValidation` hook for values, touched state, errors, and submit handling
-- Accessible labels and inline error announcements in the demo
-- Jest unit tests
+- Reusable rules: `required`, `email`, `minLength`, `maxLength`, `matches`, `pattern`, `oneOf`, and `custom`.
+- Schema validation with first-error or all-errors modes.
+- `useFormValidation` hook for values, errors, touched fields, submission state, and reset.
+- Optional validation on change and blur.
+- Accessible React demo, Jest tests, and GitHub Actions CI.
 
 ## Requirements
-
-- Node.js 18 or newer
-- npm
+Node.js 18+ and npm.
 
 ## Run locally
-
 ```bash
 npm install
 npm run start
 ```
 
-Open the local URL printed by Vite.
-
-## Run tests and build
-
+## Test and build
 ```bash
 npm test
 npm run build
+npm run preview
 ```
 
-## Example
-
+## Validation example
 ```js
-import { required, email, minLength, validate } from "./src";
-
-const schema = {
-  email: [required(), email()],
-  password: [required(), minLength(8)]
-};
-
-const errors = validate(
-  { email: "hello@example.com", password: "strong-password" },
-  schema
-);
+import { required, email, minLength, validate } from "react-form-validation-kit";
+const schema = { email: [required(), email()], password: [required(), minLength(8)] };
+const errors = validate({ email: "person@example.com", password: "long-enough" }, schema);
 ```
 
-A validator receives `(value, allValues)` and should return an error message string or `null`. The hook calls `onValidSubmit(values)` only when the schema has no errors.
+Each validator receives `(value, allValues)` and returns an error string or `null`. Use `validate(values, schema, { abortEarly: false })` to collect every error for each field.
 
-## Important security note
+## React hook example
+```jsx
+const form = useFormValidation({
+  initialValues: { email: "" },
+  schema: { email: [required(), email()] },
+  onValidSubmit: async (values) => save(values)
+});
+```
 
-These checks improve user experience; they do not replace server-side validation, authentication, rate limiting, or secure password handling. The demo does not transmit or store submitted data.
+The hook exposes `values`, `errors`, `touched`, `isSubmitting`, `isSubmitted`, `handleChange`, `handleBlur`, `handleSubmit`, `setFieldValue`, `setFieldTouched`, `validateForm`, and `resetForm`.
 
-## Roadmap
-
-- Add async validators
-- Add configurable validation timing
-- Add TypeScript types
-- Add more integration tests
-
-## Contributing
-
-Issues and pull requests are welcome. Please include tests for behavior changes and describe how you verified them.
+## Security
+Client-side validation is for user experience, not security. Validate untrusted input on your server too. The demo does not transmit or persist submitted data.
 
 ## License
-
 MIT. See [LICENSE](./LICENSE).
